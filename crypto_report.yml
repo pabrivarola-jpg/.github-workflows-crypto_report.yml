@@ -1,0 +1,35 @@
+name: Crypto Report — 2x día
+
+on:
+  schedule:
+    # 09:00 Argentina (UTC-3) = 12:00 UTC
+    - cron: "0 12 * * *"
+    # 18:00 Argentina (UTC-3) = 21:00 UTC
+    - cron: "0 21 * * *"
+    # 21:00 Argentina (UTC-3) = 00:00 UTC (día siguiente)
+    - cron: "0 0 * * *"
+  workflow_dispatch:   # permite ejecutar manualmente desde GitHub
+
+jobs:
+  send-report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar dependencias
+        run: pip install requests
+
+      - name: Ejecutar reporte y enviar email
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_PASS: ${{ secrets.GMAIL_PASS }}
+          EMAIL_TO:   ${{ secrets.EMAIL_TO }}
+        run: python crypto_report.py
